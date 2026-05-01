@@ -1,0 +1,23 @@
+{
+  "name": "student-marketplace-api",
+  "version": "1.0.0",
+  "description": "Simple Student Marketplace REST API (Express + MySQL + JWT)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "migrate": "node migrate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.3",
+    "swagger-ui-express": "^5.0.1"
+  }
+}

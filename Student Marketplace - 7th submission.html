@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Marketplace — 7th Submission (Backend)</title>
+  <style>
+    body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; max-width: 8in; margin: 1in auto; color: #111; }
+    h1 { text-align: center; font-size: 18pt; margin-top: 2em; }
+    h2 { font-size: 14pt; margin-top: 1.5em; border-bottom: 1px solid #ccc; padding-bottom: 0.25em; }
+    h3 { font-size: 12pt; margin-top: 1em; }
+    .title-block { text-align: center; margin: 3em 0 2em; }
+    .title-block .project { font-size: 20pt; font-weight: bold; }
+    .title-block .subtitle { font-size: 14pt; margin-top: 0.5em; }
+    .meta { text-align: center; margin: 1em 0; }
+    .institution { text-align: center; margin-top: 2em; font-size: 11pt; }
+    table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 11pt; }
+    th, td { border: 1px solid #333; padding: 6px 8px; vertical-align: top; }
+    th { background: #f0f0f0; }
+    pre.folder { font-family: Consolas, monospace; font-size: 10pt; background: #f8f8f8; padding: 12px; white-space: pre; border: 1px solid #ddd; }
+    .figure { margin: 1em 0; padding: 8px; border: 1px dashed #999; text-align: center; color: #555; font-style: italic; }
+    ul { margin: 0.5em 0 0.5em 1.25em; }
+    .placeholder { background: #fff9e6; padding: 2px 6px; }
+  </style>
+</head>
+<body>
+
+<div class="title-block">
+  <div class="project">Student Marketplace</div>
+  <div class="subtitle">Student-to-Student Marketplace — REST API Backend</div>
+</div>
+
+<p class="meta"><strong>By</strong></p>
+<p class="meta">
+  <span class="placeholder">[Student ID]</span> <span class="placeholder">[Full Name]</span><br />
+  <span class="placeholder">[Student ID]</span> <span class="placeholder">[Full Name]</span><br />
+  <span class="placeholder">[Student ID]</span> <span class="placeholder">[Full Name]</span><br />
+  <span class="placeholder">[Student ID]</span> <span class="placeholder">[Full Name]</span>
+</p>
+
+<p class="meta">Submitted in partial fulfilment of the requirements for accomplishing</p>
+<p class="meta"><strong>[ELC479E] Computer Applications in Business</strong></p>
+<p class="institution">
+  Business Information Systems Department<br />
+  College of Management &amp; Technology<br />
+  Arab Academy for Science, Technology &amp; Maritime Transport
+</p>
+
+<h2>Chapter 1: Introduction</h2>
+<p>
+  The introduction chapter states the objectives of the <strong>Student Marketplace</strong> project, defines key concepts and variables, and gives a brief outline of the background and implementation approach.
+</p>
+
+<h3>1.1 Background</h3>
+<p>
+  Students often need a simple, trusted way to buy and sell textbooks, electronics, and other items within their campus community. Informal channels (social groups, chat) are hard to search, easy to lose track of, and weak on trust. <strong>Student Marketplace</strong> addresses this by providing a <strong>RESTful backend</strong> where users can register, list products by category, chat about listings, save favorites, place orders, and rate sellers — all through clear JSON APIs suitable for a web or mobile frontend.
+</p>
+
+<h3>1.2 Purpose</h3>
+<p>The purpose of this project is to design and implement a RESTful backend API for a <strong>Student Marketplace</strong>. The system aims to:</p>
+<ul>
+  <li>Allow users to <strong>sign up</strong>, <strong>log in</strong> (JWT), and view their <strong>profile</strong></li>
+  <li>Support <strong>categories</strong> and full <strong>CRUD</strong> for marketplace <strong>products</strong> (with optional <strong>image URLs</strong> stored per product)</li>
+  <li>Enable <strong>messaging</strong> between buyers and sellers (optional link to a product)</li>
+  <li>Let users <strong>rate</strong> each other (1–5 stars) and list ratings for a user</li>
+  <li>Provide <strong>favorites</strong> (add, remove, list) for products</li>
+  <li>Allow <strong>orders</strong> to be created by a buyer for an active product (seller derived from the product)</li>
+  <li>Expose <strong>Swagger UI</strong> at <code>/api-docs</code> and support testing via <strong>Postman</strong></li>
+</ul>
+
+<h3>1.3 Report Outline</h3>
+<p>
+  In <strong>Chapter 2</strong>, we describe the database entities, relationships, web server layout, and REST API design. In <strong>Chapter 3</strong>, we illustrate the frontend design and how the APIs are consumed (to be expanded for the final submission). In <strong>Chapter 4</strong>, we present results and testing screenshots (Postman, Swagger). Finally, in <strong>Chapter 5</strong>, we present the conclusion and future work.
+</p>
+
+<h2>Chapter 2: Student Marketplace Backend Design</h2>
+<p>
+  <strong>Student Marketplace</strong> is a student-oriented trading platform. The backend is built as a <strong>REST API</strong> using <strong>Node.js</strong> and <strong>Express</strong>, with <strong>MySQL</strong> (e.g. via XAMPP / phpMyAdmin) for persistence. Passwords are hashed with <strong>bcrypt</strong>; authenticated routes use <strong>JWT</strong> (<code>Authorization: Bearer &lt;token&gt;</code>).
+</p>
+<p><strong>The main components are:</strong></p>
+<ul>
+  <li><strong>Backend database</strong> (MySQL, database name: <code>marketplace</code>)</li>
+  <li><strong>Backend web server</strong> (Node.js + Express; port from <code>.env</code>, e.g. 3000 or 3001)</li>
+  <li><strong>REST APIs</strong> (auth, users, categories, products, messages, ratings, favorites, orders)</li>
+  <li><strong>Swagger UI</strong> for interactive API documentation</li>
+  <li><strong>Frontend web/mobile application</strong> (covered in Chapter 3)</li>
+</ul>
+
+<h3>2.1 Database Design</h3>
+<p>
+  The <strong>marketplace</strong> database consists of <strong>8 tables</strong> hosted on a MySQL server (typical XAMPP setup on port <strong>3306</strong>, unless configured otherwise). The table below outlines each entity and its role.
+</p>
+
+<p><strong>Table 1: Database Entities</strong></p>
+<table>
+  <thead>
+    <tr><th>No.</th><th>Entity Name</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>users</td><td>Registered users: email, bcrypt password hash, full name, phone, timestamps</td></tr>
+    <tr><td>2</td><td>categories</td><td>Product categories (e.g. textbooks, electronics)</td></tr>
+    <tr><td>3</td><td>products</td><td>Listings: seller, optional category, title, description, price, status (active/sold/inactive)</td></tr>
+    <tr><td>4</td><td>images</td><td>Image URLs linked to a product (ordered by <code>sort_order</code>)</td></tr>
+    <tr><td>5</td><td>messages</td><td>Chat messages: sender, receiver, optional product reference, body, timestamp</td></tr>
+    <tr><td>6</td><td>ratings</td><td>User-to-user ratings (1–5 stars), optional product reference, optional comment</td></tr>
+    <tr><td>7</td><td>favorites</td><td>Many-to-many style link: which user saved which product (unique per user+product)</td></tr>
+    <tr><td>8</td><td>orders</td><td>Purchase records: buyer, seller, product, quantity, total price, status</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Key relationships:</strong></p>
+<ul>
+  <li><strong>products</strong> belong to a <strong>seller</strong> (<code>users</code>) and optionally a <strong>category</strong></li>
+  <li><strong>images</strong> belong to a <strong>product</strong></li>
+  <li><strong>messages</strong> connect two <strong>users</strong>, optionally about a <strong>product</strong></li>
+  <li><strong>ratings</strong> link <strong>rater</strong> and <strong>rated user</strong>, optionally a <strong>product</strong></li>
+  <li><strong>favorites</strong> link a <strong>user</strong> to a <strong>product</strong></li>
+  <li><strong>orders</strong> link <strong>buyer</strong>, <strong>seller</strong>, and <strong>product</strong></li>
+</ul>
+
+<h3>2.2 Web Server Design</h3>
+<p>
+  The web server is built using <strong>Node.js</strong> and <strong>Express</strong>. The database connection is managed via the <strong>mysql2</strong> package using a <strong>connection pool</strong> (<code>db.js</code>). SQL is written as simple parameterized queries (no ORM).
+</p>
+
+<p><strong>Folder structure:</strong></p>
+<pre class="folder">Student MarketPlace/
+├── server.js              # Entry point, mounts routes, Swagger UI, error handling
+├── db.js                  # MySQL pool (mysql2/promise)
+├── migrate.js             # Runs sql/schema.sql (npm run migrate)
+├── swagger.js             # OpenAPI spec + Swagger UI at /api-docs
+├── .env                   # PORT, DB_*, JWT_SECRET (not committed if using Git)
+├── sql/
+│   └── schema.sql         # Creates database marketplace + 8 tables
+├── postman/
+│   └── Student-Marketplace.postman_collection.json
+├── middleware/
+│   └── authMiddleware.js  # JWT verification
+├── controllers/
+│   ├── authController.js
+│   ├── userController.js
+│   ├── categoryController.js
+│   ├── productController.js
+│   ├── messageController.js
+│   ├── ratingController.js
+│   ├── favoriteController.js
+│   └── orderController.js
+└── routes/
+    ├── authRoutes.js
+    ├── userRoutes.js
+    ├── categoryRoutes.js
+    ├── productRoutes.js
+    ├── messageRoutes.js
+    ├── ratingRoutes.js
+    ├── favoriteRoutes.js
+    └── orderRoutes.js</pre>
+
+<p><strong>Environment configuration (<code>.env</code>) example:</strong></p>
+<pre class="folder">PORT=3000
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=marketplace
+JWT_SECRET=&lt;long random secret&gt;</pre>
+
+<h3>2.3 API Design</h3>
+<p>
+  The API groups routes under <code>/api</code>. Public routes include product/category browsing and user ratings by user id. Writes to products (create/update/delete), categories (create/update/delete), messages, ratings (create), favorites, orders, and profile require a valid JWT. Endpoints are tested using <strong>Postman</strong> and documented in <strong>Swagger UI</strong>.
+</p>
+
+<p><strong>Table 2: API Endpoints Summary</strong></p>
+<table>
+  <thead>
+    <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>POST</td><td>/api/auth/signup</td><td>Register; returns user + JWT</td></tr>
+    <tr><td>POST</td><td>/api/auth/login</td><td>Login; returns user + JWT</td></tr>
+    <tr><td>GET</td><td>/api/users/profile</td><td>Current user profile (auth)</td></tr>
+    <tr><td>GET</td><td>/api/categories</td><td>List categories</td></tr>
+    <tr><td>GET</td><td>/api/categories/:id</td><td>Get one category</td></tr>
+    <tr><td>POST</td><td>/api/categories</td><td>Create category (auth)</td></tr>
+    <tr><td>PUT</td><td>/api/categories/:id</td><td>Update category (auth)</td></tr>
+    <tr><td>DELETE</td><td>/api/categories/:id</td><td>Delete category (auth)</td></tr>
+    <tr><td>GET</td><td>/api/products</td><td>List all products (with images)</td></tr>
+    <tr><td>GET</td><td>/api/products/:id</td><td>Get one product</td></tr>
+    <tr><td>POST</td><td>/api/products</td><td>Create product; optional <code>images[]</code> (auth)</td></tr>
+    <tr><td>PUT</td><td>/api/products/:id</td><td>Update own product; optional replace <code>images</code> (auth)</td></tr>
+    <tr><td>DELETE</td><td>/api/products/:id</td><td>Delete own product (auth)</td></tr>
+    <tr><td>POST</td><td>/api/messages</td><td>Send message (auth)</td></tr>
+    <tr><td>GET</td><td>/api/messages?with=&lt;userId&gt;</td><td>Conversation with user (auth)</td></tr>
+    <tr><td>POST</td><td>/api/ratings</td><td>Add rating (auth)</td></tr>
+    <tr><td>GET</td><td>/api/ratings/user/:userId</td><td>List ratings for a user</td></tr>
+    <tr><td>GET</td><td>/api/favorites</td><td>List my favorites (auth)</td></tr>
+    <tr><td>POST</td><td>/api/favorites</td><td>Add favorite (auth)</td></tr>
+    <tr><td>DELETE</td><td>/api/favorites/:productId</td><td>Remove favorite (auth)</td></tr>
+    <tr><td>POST</td><td>/api/orders</td><td>Create order as buyer (auth)</td></tr>
+  </tbody>
+</table>
+
+<p class="figure">
+  <strong>Figure 1:</strong> REST API — Swagger UI (e.g. GET <code>/api/products</code>) — <span class="placeholder">[Insert screenshot: browser at http://localhost:&lt;PORT&gt;/api-docs]</span>
+</p>
+<p class="figure">
+  <strong>Figure 2:</strong> REST API — Postman (e.g. POST <code>/api/auth/login</code> or GET products) — <span class="placeholder">[Insert screenshot from Postman]</span>
+</p>
+
+<h2>Chapter 3: Student Marketplace Frontend Design</h2>
+<p><em>THIS SECTION IS LEFT INTENTIONALLY FOR THE NEXT PROJECT SUBMISSION</em> — Describe pages/components and how they call the APIs above (JWT storage, listing products, chat UI, etc.).</p>
+
+<h2>Chapter 4: Results and Testing</h2>
+<p><span class="placeholder">[Expand with Postman collection run results, sample JSON responses, and additional screenshots as required by the course.]</span></p>
+
+<h2>Chapter 5: Conclusion and Future Work</h2>
+<p><span class="placeholder">[Summarize achievements: secure auth, marketplace CRUD, orders, documentation. Future: payment gateway, admin moderation, image upload to disk/cloud, email notifications.]</span></p>
+
+</body>
+</html>
